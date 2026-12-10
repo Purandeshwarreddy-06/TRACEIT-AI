@@ -1,0 +1,16 @@
+.git/
+.gitignore
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+*service-account*.json
+*credentials*.json
+local_uploads/
+uploads/
+tests/
+*.log
+.DS_Store
+Thumbs.db

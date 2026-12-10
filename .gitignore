@@ -1,0 +1,29 @@
+# Python / Virtual Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment & Credentials (NEVER commit secrets)
+.env
+.env.*
+*service-account*.json
+*credentials*.json
+gcp-key*.json
+
+# Uploaded Images & Local Runtime Data (NEVER commit uploads)
+uploads/
+local_uploads/
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

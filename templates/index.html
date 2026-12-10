@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRACEIT AI — The Intelligent Lost &amp; Found Detective</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-blue" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-purple" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-badge">
+          <span class="radar-ring"></span>
+          <span class="brand-glyph">TI</span>
+        </div>
+        <div>
+          <h1 class="brand-title">TRACEIT <span class="accent">AI</span></h1>
+          <p class="brand-subtitle">Intelligent Lost &amp; Found Detective</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Primary Navigation">
+        <button class="nav-item active" data-page="dashboard">
+          <span class="nav-dot"></span><span>Dashboard</span>
+        </button>
+        <button class="nav-item nav-highlight" data-page="detective-mode">
+          <span class="nav-dot"></span><span>Detective Mode</span>
+          <span class="pill pill-purple">LIVE</span>
+        </button>
+        <button class="nav-item" data-page="report-lost">
+          <span class="nav-dot"></span><span>Report Lost</span>
+        </button>
+        <button class="nav-item" data-page="report-found">
+          <span class="nav-dot"></span><span>Report Found</span>
+        </button>
+        <button class="nav-item" data-page="ai-detective">
+          <span class="nav-dot"></span><span>AI Detective</span>
+        </button>
+        <button class="nav-item" data-page="evidence-report">
+          <span class="nav-dot"></span><span>Evidence Report</span>
+        </button>
+        <button class="nav-item" data-page="verification">
+          <span class="nav-dot"></span><span>Ownership Verification</span>
+        </button>
+        <button class="nav-item" data-page="notifications">
+          <span class="nav-dot"></span><span>Notifications</span>
+          <span class="badge-count" id="nav-notif-count">0</span>
+        </button>
+        <button class="nav-item" data-page="recovery-history">
+          <span class="nav-dot"></span><span>Recovery History</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="telemetry-card">
+          <div class="telemetry-row">
+            <span class="telemetry-label">AI Engine</span>
+            <span class="telemetry-value" id="sys-gemini-status">Checking...</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Database</span>
+            <span class="telemetry-value" id="sys-db-status">Checking...</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="telemetry-label">Storage</span>
+            <span class="telemetry-value" id="sys-storage-status">Checking...</span>
+          </div>
+        </div>
+        <p class="privacy-note">
+          Public access · Private clues encrypted server-side · No login required
+        </p>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu">&#9776;</button>
+          <div>
+            <h2 class="page-heading" id="page-heading">Command Dashboard</h2>
+            <p class="page-subheading" id="page-subheading">Real-time forensic overview across all active &amp; sample cases</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" id="btn-refresh-all">Sync Data</button>
+          <button class="btn btn-primary" data-jump="detective-mode">Investigate Match</button>
+        </div>
+      </header>
+
+      <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+      <main class="content-area">
+        <!-- 1. DASHBOARD -->
+        <section class="page active" id="page-dashboard">
+          <div class="demo-notice">
+            <span class="pill pill-amber">EVALUATION NOTICE</span>
+            <span>
+              Records marked <strong>SAMPLE DEMO</strong> are demonstration fixtures for PromptWars NIAT evaluators and are never presented as genuine user reports.
+            </span>
+          </div>
+
+          <div class="metrics-grid">
+            <article class="metric-card">
+              <span class="metric-label">Total Lost Items</span>
+              <strong class="metric-value" id="m-total-lost">0</strong>
+              <span class="metric-foot">Active missing reports</span>
+            </article>
+            <article class="metric-card">
+              <span class="metric-label">Total Found Items</span>
+              <strong class="metric-value" id="m-total-found">0</strong>
+              <span class="metric-foot">Logged recovered objects</span>
+            </article>
+            <article class="metric-card accent-blue">
+              <span class="metric-label">AI Matches</span>
+              <strong class="metric-value" id="m-ai-matches">0</strong>
+              <span class="metric-foot" id="m-ai-matches-sub">0 live · 0 sample</span>
+            </article>
+            <article class="metric-card accent-purple">
+              <span class="metric-label">Pending Verifications</span>
+              <strong class="metric-value" id="m-pending-ver">0</strong>
+              <span class="metric-foot">Awaiting owner proof</span>
+            </article>
+            <article class="metric-card accent-green">
+              <span class="metric-label">Recovered Items</span>
+              <strong class="metric-value" id="m-recovered">0</strong>
+              <span class="metric-foot">Verified &amp; returned</span>
+            </article>
+          </div>
+
+          <div class="card agent-pipeline-card">
+            <div class="card-header">
+              <h3>Coordinated Multi-Agent Pipeline</h3>
+              <span class="pill pill-blue">4 Active Backend Agents</span>
+            </div>
+            <div class="pipeline-grid">
+              <div class="agent-node">
+                <span class="agent-step">AGENT A</span>
+                <h4>Vision Analyst</h4>
+                <p>Extracts visual traits, colors, materials &amp; condition from uploaded photos via Gemini.</p>
+              </div>
+              <div class="agent-node">
+                <span class="agent-step">AGENT B</span>
+                <h4>Match Investigator</h4>
+                <p>Compares visual, textual, category, time &amp; location signals with transparent scoring.</p>
+              </div>
+              <div class="agent-node">
+                <span class="agent-step">AGENT C</span>
+                <h4>Verification Agent</h4>
+                <p>Generates non-leaking ownership questions &amp; advises on clue alignment.</p>
+              </div>
+              <div class="agent-node">
+                <span class="agent-step">AGENT D</span>
+                <h4>Recovery Coordinator</h4>
+                <p>Enforces human confirmation, maintains case timelines &amp; dispatches notifications.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Recent Activity</h3>
+                <button class="btn btn-sm btn-ghost" data-jump="notifications">View All</button>
+              </div>
+              <div id="dashboard-activity-list" class="stack-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Quick Investigation Actions</h3>
+              </div>
+              <div class="quick-actions-grid">
+                <button class="quick-tile" data-jump="report-lost">
+                  <span class="tile-tag">LOST</span>
+                  <strong>File Lost Report</strong>
+                  <span>Include a private ownership clue stored server-side.</span>
+                </button>
+                <button class="quick-tile" data-jump="report-found">
+                  <span class="tile-tag">FOUND</span>
+                  <strong>Log Found Item</strong>
+                  <span>Upload photo for Gemini Vision Analyst indexing.</span>
+                </button>
+                <button class="quick-tile" data-jump="detective-mode">
+                  <span class="tile-tag">SPECIAL</span>
+                  <strong>Detective Mode</strong>
+                  <span>Compare any two reports &amp; inspect forensic evidence.</span>
+                </button>
+                <button class="quick-tile" data-jump="verification">
+                  <span class="tile-tag">VERIFY</span>
+                  <strong>Ownership Proof</strong>
+                  <span>Answer private questions &amp; confirm human handoff.</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. REPORT LOST -->
+        <section class="page" id="page-report-lost">
+          <div class="card form-card">
+            <div class="card-header">
+              <h3>Report a Lost Item</h3>
+              <span class="pill pill-purple">Private Clue Protected</span>
+            </div>
+            <form id="form-report-lost" class="detective-form" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="lost-name">Item Name *</label>
+                  <input id="lost-name" name="item_name" type="text" maxlength="120" required placeholder="e.g., Sony WH-1000XM5 Headphones" />
+                </div>
+                <div class="field">
+                  <label for="lost-category">Category *</label>
+                  <select id="lost-category" name="category" required>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="lost-datetime">Lost Date &amp; Time *</label>
+                  <input id="lost-datetime" name="event_datetime" type="datetime-local" required />
+                </div>
+                <div class="field">
+                  <label for="lost-location">Location *</label>
+                  <input id="lost-location" name="location" type="text" maxlength="200" required placeholder="e.g., NIAT Main Auditorium, Row F" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="lost-description">Public Description *</label>
+                <textarea id="lost-description" name="description" rows="4" maxlength="1200" required placeholder="Color, brand, scratches, case, stickers, or visible identifiers..."></textarea>
+              </div>
+
+              <div class="field">
+                <label for="lost-clue">Optional Private Ownership Clue (Hidden from other users)</label>
+                <input id="lost-clue" name="private_clue" type="text" maxlength="500" placeholder="e.g., Inside pocket contains blue guitar pick stamped NIAT-26" />
+                <small class="field-hint">Never shown publicly or in API responses. Used solely by the Verification Agent.</small>
+              </div>
+
+              <div class="field">
+                <label for="lost-photo">Photograph Upload (Optional · JPEG, PNG, WEBP, GIF · Max 1 MB)</label>
+                <input id="lost-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
+                <div class="photo-preview" id="lost-photo-preview"></div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Submit Lost Report &amp; Run Vision Analyst</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 3. REPORT FOUND -->
+        <section class="page" id="page-report-found">
+          <div class="card form-card">
+            <div class="card-header">
+              <h3>Report a Found Item</h3>
+              <span class="pill pill-blue">Auto-Matched by AI</span>
+            </div>
+            <form id="form-report-found" class="detective-form" novalidate>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="found-name">Item Name *</label>
+                  <input id="found-name" name="item_name" type="text" maxlength="120" required placeholder="e.g., Dark Blue Over-Ear Headphones" />
+                </div>
+                <div class="field">
+                  <label for="found-category">Category *</label>
+                  <select id="found-category" name="category" required>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}">{{ cat }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="found-datetime">Found Date &amp; Time *</label>
+                  <input id="found-datetime" name="event_datetime" type="datetime-local" required />
+                </div>
+                <div class="field">
+                  <label for="found-location">Location *</label>
+                  <input id="found-location" name="location" type="text" maxlength="200" required placeholder="e.g., NIAT Auditorium Exit Gate B" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="found-description">Description *</label>
+                <textarea id="found-description" name="description" rows="4" maxlength="1200" required placeholder="Describe external appearance, condition, and where it was found..."></textarea>
+              </div>
+
+              <div class="field">
+                <label for="found-photo">Photograph Upload (Optional · JPEG, PNG, WEBP, GIF · Max 1 MB)</label>
+                <input id="found-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
+                <div class="photo-preview" id="found-photo-preview"></div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Submit Found Report &amp; Scan Matches</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 4. AI DETECTIVE -->
+        <section class="page" id="page-ai-detective">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>AI Detective Match Engine</h3>
+                <p class="muted">Coordinates Vision Analyst + Match Investigator + Recovery Coordinator across all records.</p>
+              </div>
+              <div class="inline-controls">
+                <select id="detective-filter">
+                  <option value="all">All Matches</option>
+                  <option value="genuine">Genuine Reports Only</option>
+                  <option value="sample">Sample Demo Only</option>
+                </select>
+                <button class="btn btn-primary" id="btn-run-detective">Run AI Detective Sweep</button>
+              </div>
+            </div>
+            <div id="detective-matches-list" class="matches-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Vision Analyst Extracted Characteristics</h3>
+              <span class="pill pill-blue">All Logged Reports</span>
+            </div>
+            <div id="vision-reports-list" class="reports-grid"></div>
+          </div>
+        </section>
+
+        <!-- 5. EVIDENCE REPORT -->
+        <section class="page" id="page-evidence-report">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Forensic Evidence Report</h3>
+                <p class="muted">Transparent breakdown of visual traits, description alignment, dates, locations &amp; conflicts.</p>
+              </div>
+              <select id="evidence-match-select" class="wide-select"></select>
+            </div>
+            <div id="evidence-detail-container"></div>
+          </div>
+        </section>
+
+        <!-- 6. OWNERSHIP VERIFICATION -->
+        <section class="page" id="page-verification">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Ownership Verification Gate</h3>
+                <p class="muted">AI assists by generating questions &amp; checking clues — Human confirmation is strictly required before recovery.</p>
+              </div>
+              <select id="verification-match-select" class="wide-select"></select>
+            </div>
+            <div id="verification-workspace"></div>
+          </div>
+        </section>
+
+        <!-- 7. NOTIFICATIONS -->
+        <section class="page" id="page-notifications">
+          <div class="card">
+            <div class="card-header">
+              <h3>System Notifications</h3>
+              <select id="notif-filter">
+                <option value="all">All Events</option>
+                <option value="match_discovered">Possible Match Discovered</option>
+                <option value="verification_requested">Verification Requested</option>
+                <option value="verification_completed">Verification Completed</option>
+                <option value="recovery_updated">Recovery Status Updated</option>
+              </select>
+            </div>
+            <div id="notifications-list" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- 8. RECOVERY HISTORY -->
+        <section class="page" id="page-recovery-history">
+          <div class="card">
+            <div class="card-header">
+              <h3>Recovery History &amp; Case Timelines</h3>
+              <select id="recovery-status-filter">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="verification_requested">Verification Requested</option>
+                <option value="verified">Verified</option>
+                <option value="recovered">Recovered</option>
+              </select>
+            </div>
+            <div id="recovery-history-list" class="stack-list"></div>
+          </div>
+        </section>
+
+        <!-- SPECIAL FEATURE: DETECTIVE MODE -->
+        <section class="page" id="page-detective-mode">
+          <div class="card detective-console-card">
+            <div class="card-header">
+              <div>
+                <h3>Interactive Detective Mode</h3>
+                <p class="muted">Select one Lost report and one Found report to run a deep multi-agent forensic comparison.</p>
+              </div>
+              <span class="pill pill-purple">SPECIAL FEATURE</span>
+            </div>
+
+            <div class="duel-grid">
+              <div class="duel-box">
+                <label for="dm-lost-select">Lost Item Record</label>
+                <select id="dm-lost-select"></select>
+                <div id="dm-lost-preview" class="mini-preview"></div>
+              </div>
+
+              <div class="duel-center">
+                <div class="scanner-orb">VS</div>
+                <button class="btn btn-primary btn-lg" id="btn-investigate-match">INVESTIGATE MATCH</button>
+              </div>
+
+              <div class="duel-box">
+                <label for="dm-found-select">Found Item Record</label>
+                <select id="dm-found-select"></select>
+                <div id="dm-found-preview" class="mini-preview"></div>
+              </div>
+            </div>
+
+            <div id="dm-result-panel" class="dm-result-panel"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
